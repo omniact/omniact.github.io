@@ -165,6 +165,48 @@ sup { font-size: .68em; line-height: 0; }
   font-weight: 700; line-height: 1; letter-spacing: -0.012em;
   color: #0a3235;                                          /* the wordmark's teal */
 }
+/* The banner is the teaser's thumbnail. The play button fades in 0.5 s after the banner image is drawn (main.js adds
+   .play-ready); playing shows the video in the same box (the whole 16:9 frame at the stage height, white at the
+   sides). The x in its corner, Escape, or the end of the video brings the banner back. */
+.hero-img, .hero-lockup { transition: opacity .4s ease; }
+.hero-player {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(100%, calc(var(--hero-h) * 16 / 9)); aspect-ratio: 16 / 9;
+  opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s;
+}
+.hero-stage.is-playing .hero-player { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+.hero-stage.is-playing .hero-img, .hero-stage.is-playing .hero-lockup { opacity: 0; }
+.hero-video { display: block; width: 100%; height: 100%; background: #121316; }
+.hero-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.hero-close svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.hero-close:hover { background: rgba(0, 0, 0, .78); transform: scale(1.06); }
+.hero-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #0a3235; }
+.hero-play {
+  --size: clamp(56px, calc(var(--hero-h) * .11), 88px);
+  position: absolute; left: 50%; top: 70%; z-index: 1;   /* under the title, clear of the lockup */
+  width: var(--size); height: var(--size);
+  display: grid; place-items: center;
+  margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: #0a3235; color: #fff; cursor: pointer;     /* the wordmark's teal */
+  box-shadow: 0 8px 28px rgba(10, 50, 53, .3);
+  transform: translate(-50%, -50%);
+  opacity: 0; visibility: hidden;
+  transition: opacity .6s ease, visibility 0s linear .6s, transform .15s ease, background-color .15s ease;
+}
+.hero-stage.play-ready .hero-play {
+  opacity: 1; visibility: visible; transition: opacity .6s ease, transform .15s ease, background-color .15s ease;
+}
+.hero-play svg { display: block; width: 44%; height: 44%; fill: currentColor; }   /* the triangle's centroid is the centre */
+.hero-play:hover { transform: translate(-50%, -50%) scale(1.07); background: #0e4549; }
+.hero-play:focus-visible { outline: 3px solid #0a3235; outline-offset: 4px; }
+.hero-stage.is-loading .hero-play { cursor: progress; animation: hero-play-wait 1s ease-in-out infinite; }
+@keyframes hero-play-wait { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .hero-meta { padding-top: 40px; }

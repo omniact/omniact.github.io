@@ -78,6 +78,54 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* Hero: the banner is the teaser's thumbnail. The play button fades   */
+  /* in 0.5 s after the banner image is drawn. Play loads the video      */
+  /* (preload="none" until then) and shows it in the same box once it    */
+  /* is actually playing; the x, Escape or the end bring the banner back. */
+  /* ------------------------------------------------------------------ */
+  const heroStage = $("#hero-stage"), heroVideo = $("#hero-video"), heroPlay = $("#hero-play"), heroClose = $("#hero-close");
+  if (heroStage && heroVideo && heroPlay && heroClose) {
+    const heroImg = $(".hero-img", heroStage);
+    let readyTimer = 0;
+    const showPlay = (delay, focus) => {
+      clearTimeout(readyTimer);
+      readyTimer = setTimeout(() => {
+        heroStage.classList.add("play-ready");
+        if (focus) heroPlay.focus({ preventScroll: true });
+      }, delay);
+    };
+    const imgUp = heroImg.complete && heroImg.naturalWidth ? Promise.resolve() : new Promise((res) => {
+      heroImg.addEventListener("load", res, { once: true }); heroImg.addEventListener("error", res, { once: true });
+    });
+    imgUp.then(() => (heroImg.decode ? heroImg.decode().catch(() => {}) : null)).then(() => showPlay(500));
+    const toImage = (focus) => {
+      heroVideo.pause();
+      heroStage.classList.remove("is-playing", "is-loading");
+      heroVideo.controls = false;
+      try { heroVideo.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      showPlay(150, focus);
+    };
+    heroPlay.addEventListener("click", () => {
+      clearTimeout(readyTimer);
+      heroStage.classList.add("is-loading");
+      heroVideo.controls = true;
+      heroVideo.play().catch(() => toImage(true));
+    });
+    heroVideo.addEventListener("playing", () => {
+      if (!heroStage.classList.contains("is-loading") && !heroStage.classList.contains("is-playing")) return;   // closed meanwhile
+      heroStage.classList.remove("is-loading", "play-ready");
+      heroStage.classList.add("is-playing");
+      if (document.activeElement === heroPlay) heroVideo.focus({ preventScroll: true });   // the button hides; keep focus on the player
+    });
+    heroVideo.addEventListener("ended", () => toImage(false));
+    heroVideo.addEventListener("error", () => toImage(true));   // could not load: back to the banner
+    heroClose.addEventListener("click", () => toImage(true));
+    heroStage.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && heroStage.classList.contains("is-playing")) toImage(true);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Embodiment gallery: show a few random rows, reshuffle on demand     */
   /* ------------------------------------------------------------------ */
   const N_ROWS = 70, SHOW = 4;
